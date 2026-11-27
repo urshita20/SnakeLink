@@ -7,7 +7,7 @@ import java.net.*;
 // TOPIC: EXCEPTION HANDLING - try/catch/finally around all network code.
 // TOPIC: STATIC & FINAL - constants below.
 public class GameServer implements Runnable {
-    public static final int PORT = 5000;            // static final = constant
+    public static final int PORT = 5001;            // static final = constant
     public static final int GRID = 30;
     private static final int GAME_SECONDS = 60;
     private static final int TICK_MS = 120;         // game speed
