@@ -1,1 +1,46 @@
+name: Build Windows Installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install WiX Toolset 3
+        shell: pwsh
+        run: |
+          choco install wixtoolset --no-progress -y
+          Add-Content -Path $env:GITHUB_PATH -Value "C:\Program Files (x86)\WiX Toolset v3.14\bin"
+
+      - name: Compile
+        shell: cmd
+        run: |
+          mkdir out
+          javac -d out *.java
+
+      - name: Create JAR
+        shell: cmd
+        run: |
+          mkdir dist
+          echo Main-Class: Main> manifest.txt
+          jar cfm dist\SnakeLink.jar manifest.txt -C out .
+
+      - name: Build Windows installer (.exe)
+        shell: cmd
+        run: jpackage --type exe --name SnakeLink --app-version 1.0 --vendor "Urshita Madaan" --description "LAN Multiplayer Snake" --input dist --main-jar SnakeLink.jar --main-class Main --icon icon.ico --win-menu --win-shortcut --win-dir-chooser --dest installer
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SnakeLink-Windows-Installer
+          path: installer/*.exe
 
